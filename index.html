@@ -199,6 +199,25 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px;ma
 .btn:disabled{opacity:.55;cursor:not-allowed;filter:none}
 .btn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 
+/* ---------- отдельный блок «Начать заново» ---------- */
+.reset-panel{
+  margin-top:16px;
+  display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  background:linear-gradient(135deg,#2a2118,#1c1710);
+  border:1px solid #5a4728;border-radius:20px;padding:18px 20px;
+  box-shadow:0 14px 34px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.04);
+}
+.reset-text{flex:1;min-width:200px}
+.reset-text b{display:block;color:var(--gold);font-size:15px;margin-bottom:4px}
+.reset-text span{color:#c7b895;font-size:12.5px;line-height:1.5;display:block}
+.btn.reset{
+  background:linear-gradient(160deg,#f0d39a,#d4a85f);
+  color:#2a2110;
+  box-shadow:0 4px 0 #9c7a3e, 0 12px 24px rgba(212,168,95,.28);
+  white-space:nowrap;
+}
+.btn.reset:active{box-shadow:0 2px 0 #9c7a3e, 0 6px 14px rgba(212,168,95,.2)}
+
 .settings{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .field label{display:block;color:var(--muted);font-size:12px;margin-bottom:7px;letter-spacing:.02em}
 .field input{
@@ -301,7 +320,6 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px;ma
 }
 @keyframes spark{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.15) rotate(8deg)}}
 
-/* ---------- модалка «начать заново» ---------- */
 .restart-modal{
   position:fixed;inset:0;z-index:50;display:grid;place-items:center;
   padding:calc(20px + env(safe-area-inset-top,0px)) 20px calc(20px + env(safe-area-inset-bottom,0px));
@@ -352,6 +370,8 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px;ma
   .settings{grid-template-columns:1fr}
   .section-head{align-items:start;flex-direction:column}
   .tag{font-size:9px}
+  .reset-panel{flex-direction:column;align-items:stretch;text-align:left}
+  .btn.reset{width:100%}
 }
 @media (prefers-reduced-motion: reduce){
   .day,.day.just-marked,.day.just-marked::before,.quote-spark,.progress span{animation:none!important;transition-duration:.01s!important}
@@ -412,11 +432,17 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px;ma
     <span class="key"><i class="swatch"></i> Ещё впереди</span>
     <span class="key"><i class="swatch red"></i> Пропуск</span>
   </div>
-  <div class="actions" id="calendarActions" hidden>
-    <button class="btn secondary" id="panelRestartBtn" type="button">Начать заново</button>
-  </div>
   <p class="hint">Отмечай день, когда прошёл его без сигарет. Пропущенная отметка станет красной, когда ты отметишь более поздний день. Если случился срыв, не ругай себя — продолжай путь со следующего дня.</p>
 </section>
+
+<!-- отдельный блок «Начать заново» — виден всегда -->
+<div class="reset-panel" id="resetPanel">
+  <div class="reset-text">
+    <b>🔄 Начать путь заново</b>
+    <span>Сбросить все 30 отметок и начать новый круг. Настройки расчёта сохранятся. Это можно сделать в любой момент.</span>
+  </div>
+  <button class="btn reset" id="panelRestartBtn" type="button">Начать заново</button>
+</div>
 
 <div class="section-head">
   <div>
@@ -474,7 +500,6 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px;ma
 <canvas id="fireworksCanvas" aria-hidden="true"></canvas>
 <div class="toast" id="toast"></div>
 
-<!-- цитата дня -->
 <div class="quote-modal" id="quoteModal" aria-hidden="true">
   <div class="quote-card" role="dialog" aria-modal="true" aria-labelledby="quoteDay">
     <span class="quote-spark" aria-hidden="true">✨</span>
@@ -486,19 +511,12 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px;ma
   </div>
 </div>
 
-<!-- модалка «начать заново» -->
 <div class="restart-modal" id="restartModal" aria-hidden="true">
   <div class="restart-card" role="dialog" aria-modal="true" aria-labelledby="restartTitle">
-    <span class="restart-emoji" aria-hidden="true">🌱</span>
-    <div class="quote-badge">НОВЫЙ СТАРТ</div>
+    <span class="restart-emoji" id="restartEmoji" aria-hidden="true">🌱</span>
+    <div class="quote-badge" id="restartBadge">НОВЫЙ СТАРТ</div>
     <h3 id="restartTitle">Срыв — не конец пути</h3>
-    <p class="restart-text">
-      Ты прошёл(ла) целый месяц. Если сейчас ты снова куришь — это <strong>не провал</strong> и не повод ругать себя.
-      Многие бросают с нескольких попыток, и каждая попытка делает следующую легче.
-      Ты уже знаешь, что можешь продержаться 30 дней. Ты знаешь свои триггеры и что помогает.
-      <br><br>
-      <em>Начни снова — теперь ты не с нуля, а с опытом.</em>
-    </p>
+    <p class="restart-text" id="restartText"></p>
     <button class="btn" id="restartConfirmBtn" type="button">Начать заново</button>
     <button class="btn secondary" id="restartCancelBtn" type="button">Остаться и подумать</button>
   </div>
@@ -681,8 +699,6 @@ let quoteTimer = null;
 function openQuote(day){
   $('quoteDay').textContent = 'День ' + day + ' · отмечен';
   $('quoteText').textContent = quoteForDay(day);
-
-  // кнопка «Не помогло? Начать заново» — только когда все 30 дней пройдены
   $('quoteRestartBtn').hidden = !(day === 30 && state.done.length === 30);
 
   const modal = $('quoteModal');
@@ -705,6 +721,27 @@ function closeQuote(){
    ============================================================ */
 function openRestart(){
   closeQuote();
+  const total = state.done.length;
+
+  if(total === 30){
+    $('restartEmoji').textContent = '🌱';
+    $('restartBadge').textContent = 'НОВЫЙ СТАРТ';
+    $('restartTitle').textContent = 'Срыв — не конец пути';
+    $('restartText').innerHTML =
+      'Ты прошёл(ла) целый месяц. Если сейчас ты снова куришь — это <strong>не провал</strong> и не повод ругать себя. ' +
+      'Многие бросают с нескольких попыток, и каждая попытка делает следующую легче. ' +
+      'Ты уже знаешь, что можешь продержаться 30 дней. Ты знаешь свои триггеры и что помогает.' +
+      '<br><br><em>Начни снова — теперь ты не с нуля, а с опытом.</em>';
+  } else {
+    $('restartEmoji').textContent = '🔄';
+    $('restartBadge').textContent = 'СБРОС ПРОГРЕССА';
+    $('restartTitle').textContent = 'Начать путь заново?';
+    $('restartText').innerHTML =
+      'Все отмеченные дни будут сброшены, и ты начнёшь новый 30-дневный круг. ' +
+      '<strong>Это не провал.</strong> Иногда нужно вернуться в начало — с новыми силами и опытом. ' +
+      'Настройки расчёта сохранятся.';
+  }
+
   const modal = $('restartModal');
   modal.classList.add('show');
   modal.setAttribute('aria-hidden', 'false');
@@ -928,8 +965,6 @@ function render(){
   $('progressText').textContent = 'Отмечено ' + total + ' из 30 дней';
   $('leftText').textContent = 'Осталось ' + (30 - total);
 
-  $('calendarActions').hidden = (total !== 30);
-
   const cal = $('calendar');
   cal.innerHTML = '';
 
@@ -1104,6 +1139,7 @@ function bindEvents(){
   $('restartCancelBtn').addEventListener('click', closeRestart);
   $('restartModal').addEventListener('click', e => { if(e.target === $('restartModal')) closeRestart(); });
 
+  // отдельная кнопка «Начать заново» — видна всегда
   $('panelRestartBtn').addEventListener('click', openRestart);
 
   document.addEventListener('keydown', e => {
