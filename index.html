@@ -254,7 +254,6 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px;ma
   max-width:calc(100% - 32px);text-align:center;
 }
 
-/* фейерверк */
 #fireworksCanvas{
   position:fixed;inset:0;width:100%;height:100%;
   pointer-events:none;z-index:20;display:none;
@@ -295,11 +294,46 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px;ma
   color:#eaf6ec;margin:0 0 20px;letter-spacing:.01em;
 }
 .quote-card .btn{width:100%}
+.quote-card .btn + .btn{margin-top:10px}
 .quote-spark{
   position:absolute;top:14px;right:18px;font-size:20px;
   animation:spark 2s ease-in-out infinite;opacity:.85;
 }
 @keyframes spark{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.15) rotate(8deg)}}
+
+/* ---------- модалка «начать заново» ---------- */
+.restart-modal{
+  position:fixed;inset:0;z-index:50;display:grid;place-items:center;
+  padding:calc(20px + env(safe-area-inset-top,0px)) 20px calc(20px + env(safe-area-inset-bottom,0px));
+  background:rgba(5,12,8,.74);
+  -webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);
+  opacity:0;visibility:hidden;
+  transition:opacity .28s ease, visibility .28s ease;
+}
+.restart-modal.show{opacity:1;visibility:visible}
+.restart-card{
+  position:relative;width:min(460px,100%);
+  background:radial-gradient(circle at 50% 0%, #253a2c 0%, #16261d 55%, #101d16 100%);
+  border:1px solid #42604a;border-radius:26px;
+  padding:28px 24px 24px;text-align:center;
+  box-shadow:0 30px 70px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.08);
+  transform:translateY(20px) scale(.94);
+  transition:transform .42s cubic-bezier(.2,.9,.3,1.25);
+}
+.restart-modal.show .restart-card{transform:translateY(0) scale(1)}
+.restart-emoji{font-size:42px;line-height:1;margin-bottom:10px;display:block}
+.restart-card h3{
+  font-family:Georgia,"Iowan Old Style",Palatino,serif;
+  font-size:clamp(21px,5vw,26px);margin:10px 0 14px;color:#eaf6ec;
+}
+.restart-text{
+  font-size:15.5px;line-height:1.65;color:#c2d0c1;
+  margin:0 0 20px;text-align:left;
+}
+.restart-text strong{color:var(--green)}
+.restart-text em{color:var(--gold);font-style:normal;font-weight:700}
+.restart-card .btn{width:100%}
+.restart-card .btn + .btn{margin-top:10px}
 
 @media(max-width:620px){
   .wrap{
@@ -378,6 +412,9 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px;ma
     <span class="key"><i class="swatch"></i> Ещё впереди</span>
     <span class="key"><i class="swatch red"></i> Пропуск</span>
   </div>
+  <div class="actions" id="calendarActions" hidden>
+    <button class="btn secondary" id="panelRestartBtn" type="button">Начать заново</button>
+  </div>
   <p class="hint">Отмечай день, когда прошёл его без сигарет. Пропущенная отметка станет красной, когда ты отметишь более поздний день. Если случился срыв, не ругай себя — продолжай путь со следующего дня.</p>
 </section>
 
@@ -437,6 +474,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px;ma
 <canvas id="fireworksCanvas" aria-hidden="true"></canvas>
 <div class="toast" id="toast"></div>
 
+<!-- цитата дня -->
 <div class="quote-modal" id="quoteModal" aria-hidden="true">
   <div class="quote-card" role="dialog" aria-modal="true" aria-labelledby="quoteDay">
     <span class="quote-spark" aria-hidden="true">✨</span>
@@ -444,6 +482,25 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px;ma
     <div class="quote-mark" aria-hidden="true">“</div>
     <p class="quote-text" id="quoteText"></p>
     <button class="btn" id="quoteClose" type="button">Продолжить</button>
+    <button class="btn secondary" id="quoteRestartBtn" type="button" hidden>Не помогло? Начать заново</button>
+  </div>
+</div>
+
+<!-- модалка «начать заново» -->
+<div class="restart-modal" id="restartModal" aria-hidden="true">
+  <div class="restart-card" role="dialog" aria-modal="true" aria-labelledby="restartTitle">
+    <span class="restart-emoji" aria-hidden="true">🌱</span>
+    <div class="quote-badge">НОВЫЙ СТАРТ</div>
+    <h3 id="restartTitle">Срыв — не конец пути</h3>
+    <p class="restart-text">
+      Ты прошёл(ла) целый месяц. Если сейчас ты снова куришь — это <strong>не провал</strong> и не повод ругать себя.
+      Многие бросают с нескольких попыток, и каждая попытка делает следующую легче.
+      Ты уже знаешь, что можешь продержаться 30 дней. Ты знаешь свои триггеры и что помогает.
+      <br><br>
+      <em>Начни снова — теперь ты не с нуля, а с опытом.</em>
+    </p>
+    <button class="btn" id="restartConfirmBtn" type="button">Начать заново</button>
+    <button class="btn secondary" id="restartCancelBtn" type="button">Остаться и подумать</button>
   </div>
 </div>
 
@@ -624,6 +681,10 @@ let quoteTimer = null;
 function openQuote(day){
   $('quoteDay').textContent = 'День ' + day + ' · отмечен';
   $('quoteText').textContent = quoteForDay(day);
+
+  // кнопка «Не помогло? Начать заново» — только когда все 30 дней пройдены
+  $('quoteRestartBtn').hidden = !(day === 30 && state.done.length === 30);
+
   const modal = $('quoteModal');
   modal.classList.add('show');
   modal.setAttribute('aria-hidden', 'false');
@@ -637,6 +698,36 @@ function closeQuote(){
   modal.setAttribute('aria-hidden', 'true');
   document.body.style.overflow = '';
   clearTimeout(quoteTimer);
+}
+
+/* ============================================================
+   МОДАЛКА «НАЧАТЬ ЗАНОВО»
+   ============================================================ */
+function openRestart(){
+  closeQuote();
+  const modal = $('restartModal');
+  modal.classList.add('show');
+  modal.setAttribute('aria-hidden', 'false');
+  document.body.style.overflow = 'hidden';
+}
+function closeRestart(){
+  const modal = $('restartModal');
+  modal.classList.remove('show');
+  modal.setAttribute('aria-hidden', 'true');
+  if(!$('quoteModal').classList.contains('show')){
+    document.body.style.overflow = '';
+  }
+}
+
+function resetProgress(){
+  if(!confirm('Начать заново?\n\nВсе 30 отметок будут сброшены.')) return;
+  state.done = [];
+  justMarkedDay = null;
+  persist();
+  closeRestart();
+  closeQuote();
+  notify('Новый путь начат 🌿');
+  try{ window.scrollTo({top:0, behavior:'smooth'}); }catch(e){ window.scrollTo(0,0); }
 }
 
 /* ============================================================
@@ -837,6 +928,8 @@ function render(){
   $('progressText').textContent = 'Отмечено ' + total + ' из 30 дней';
   $('leftText').textContent = 'Осталось ' + (30 - total);
 
+  $('calendarActions').hidden = (total !== 30);
+
   const cal = $('calendar');
   cal.innerHTML = '';
 
@@ -1004,9 +1097,19 @@ function bindEvents(){
   });
 
   $('quoteClose').addEventListener('click', closeQuote);
+  $('quoteRestartBtn').addEventListener('click', openRestart);
   $('quoteModal').addEventListener('click', e => { if(e.target === $('quoteModal')) closeQuote(); });
+
+  $('restartConfirmBtn').addEventListener('click', resetProgress);
+  $('restartCancelBtn').addEventListener('click', closeRestart);
+  $('restartModal').addEventListener('click', e => { if(e.target === $('restartModal')) closeRestart(); });
+
+  $('panelRestartBtn').addEventListener('click', openRestart);
+
   document.addEventListener('keydown', e => {
-    if(e.key === 'Escape' && $('quoteModal').classList.contains('show')) closeQuote();
+    if(e.key !== 'Escape') return;
+    if($('restartModal').classList.contains('show')){ closeRestart(); return; }
+    if($('quoteModal').classList.contains('show')) closeQuote();
   });
 
   $('exportBtn').addEventListener('click', exportProgress);
