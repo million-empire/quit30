@@ -1,0 +1,902 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d1913">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="БРОСЬ ЗА 30">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="format-detection" content="telephone=no">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='38' fill='%231b3427'/%3E%3Ctext x='90' y='120' font-size='104' text-anchor='middle' font-family='Apple Color Emoji,Segoe UI Emoji,sans-serif'%3E%F0%9F%8C%BF%3C/text%3E%3C/svg%3E">
+<title>БРОСЬ ЗА 30 — календарь прогресса</title>
+<style>
+:root{
+  --bg:#0b1712;--panel:#15261d;--panel-2:#1b3226;--line:#2c4636;--line-2:#3b5a45;
+  --text:#f3f5ec;--muted:#9fb2a2;--green:#7ed39a;--green-2:#3a9a5f;--green-deep:#1f5b3a;
+  --gold:#e6c684;--gold-2:#c9a55f;--danger:#e58c7c;--radius:22px;
+  --shadow:0 24px 60px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;background:var(--bg)}
+body{
+  margin:0;min-height:100vh;min-height:100dvh;color:var(--text);
+  font-family:"Inter","Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+  background:
+    radial-gradient(1000px 620px at 82% -12%, rgba(58,154,95,.22) 0%, transparent 55%),
+    radial-gradient(760px 520px at 8% 8%, rgba(230,198,132,.10) 0%, transparent 55%),
+    radial-gradient(700px 520px at 50% 118%, rgba(58,154,95,.14) 0%, transparent 60%),
+    var(--bg);
+  -webkit-font-smoothing:antialiased;color-scheme:dark;
+  -webkit-tap-highlight-color:transparent;
+  overscroll-behavior-y:none;
+}
+button,input,textarea{font:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+input,textarea{-webkit-user-select:text;user-select:text}
+
+.wrap{
+  max-width:1000px;margin:auto;
+  padding:
+    calc(22px + env(safe-area-inset-top,0px))
+    calc(16px + env(safe-area-inset-right,0px))
+    calc(54px + env(safe-area-inset-bottom,0px))
+    calc(16px + env(safe-area-inset-left,0px));
+}
+
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:4px 0 26px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:900;letter-spacing:1.5px}
+.logo{
+  width:46px;height:46px;border-radius:15px;
+  background:linear-gradient(145deg,#e6c684,#8aa96d);
+  display:grid;place-items:center;color:#14251a;font-size:23px;
+  box-shadow:0 10px 26px rgba(230,198,132,.25), inset 0 1px 0 rgba(255,255,255,.35);
+}
+.tag{
+  border:1px solid var(--line);border-radius:999px;padding:8px 13px;
+  color:var(--muted);font-size:11px;letter-spacing:1.4px;
+  background:rgba(255,255,255,.02);
+}
+
+/* storage warning */
+.storage-warn{
+  display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap;
+  background:linear-gradient(135deg,#3a2a1d,#2a1e15);
+  border:1px solid #8a6b3d;border-radius:18px;padding:14px 16px;margin:0 0 18px;
+  box-shadow:0 12px 30px rgba(0,0,0,.35);
+}
+.storage-warn b{color:var(--gold);font-size:14px;display:block;margin-bottom:4px}
+.storage-warn p{margin:0;color:#d8c9a8;font-size:12.5px;line-height:1.5}
+.storage-warn .btn{padding:8px 12px;font-size:13px;border-radius:10px}
+
+.hero{
+  position:relative;overflow:hidden;
+  background:linear-gradient(135deg,#1b3427 0%,#122019 60%,#0f1c15 100%);
+  border:1px solid var(--line);border-radius:28px;
+  padding:clamp(22px,5vw,40px);
+  box-shadow:var(--shadow), inset 0 1px 0 rgba(255,255,255,.05);
+}
+.hero::before{
+  content:"";position:absolute;inset:-40% -10% auto auto;width:420px;height:420px;border-radius:50%;
+  background:radial-gradient(circle,rgba(126,211,154,.18),transparent 60%);
+  filter:blur(10px);pointer-events:none;
+}
+.hero::after{
+  content:"";position:absolute;left:-80px;bottom:-120px;width:360px;height:360px;border-radius:50%;
+  background:radial-gradient(circle,rgba(230,198,132,.12),transparent 60%);
+  filter:blur(8px);pointer-events:none;
+}
+.hero > *{position:relative;z-index:1}
+.eyebrow{font-size:11px;letter-spacing:2.2px;color:var(--gold);font-weight:800;text-transform:uppercase}
+.hero h1{
+  font-size:clamp(34px,6vw,58px);line-height:1.02;letter-spacing:-2px;margin:14px 0 12px;
+  font-family:Georgia,"Iowan Old Style",Palatino,serif;font-weight:700;
+}
+.hero h1 span{
+  background:linear-gradient(180deg,#b6efc4,#5cc07d);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.hero p{color:var(--muted);line-height:1.65;max-width:620px;margin:0;font-size:16px}
+
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}
+.stat,.panel{
+  background:linear-gradient(160deg,var(--panel),var(--panel-2));
+  border:1px solid var(--line);border-radius:20px;padding:19px;
+  box-shadow:0 14px 34px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.04);
+}
+.stat b{display:block;color:var(--green);font-size:clamp(24px,4vw,32px);margin-bottom:5px;letter-spacing:-.5px}
+.stat span{font-size:12px;color:var(--muted);letter-spacing:.02em}
+
+.section-head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:32px 2px 14px}
+.section-head h2{margin:0;font-size:24px;letter-spacing:-.3px}
+.section-head p{margin:6px 0 0;color:var(--muted);font-size:13px;line-height:1.5}
+
+.progress{height:11px;background:#263e30;border-radius:20px;overflow:hidden;margin:4px 0 10px;box-shadow:inset 0 2px 4px rgba(0,0,0,.35)}
+.progress span{
+  display:block;height:100%;width:0;
+  background:linear-gradient(90deg,#2e8050,#7ed39a);
+  border-radius:20px;transition:width .45s cubic-bezier(.2,.8,.25,1);
+  box-shadow:0 0 14px rgba(126,211,154,.55);
+}
+.progress-caption{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}
+
+.calendar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:18px}
+.day{
+  position:relative;min-height:82px;border:1px solid #385440;
+  background:linear-gradient(155deg,#203329,#182a1f);
+  border-radius:16px;color:var(--text);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  transition:transform .18s, border-color .18s, box-shadow .18s, background .25s;
+  font-family:inherit;padding:0;
+}
+.day strong{font-size:20px;line-height:1;letter-spacing:-.3px}
+.day small{font-size:10px;color:var(--muted);letter-spacing:.02em}
+.day:hover{border-color:var(--gold);transform:translateY(-3px);box-shadow:0 10px 22px rgba(0,0,0,.32)}
+.day:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+
+.day.done{
+  background:linear-gradient(155deg,#2b7a4b,#1e5937);
+  border-color:#65c987;
+  box-shadow:0 0 0 1px rgba(101,201,135,.35) inset, 0 10px 24px rgba(46,128,80,.35);
+  cursor:pointer;
+}
+.day.done small{color:#d7f5df}
+.day.done strong{color:#f0fff3}
+.day.done::after{
+  content:"✓";position:absolute;top:6px;right:9px;
+  font-size:15px;font-weight:900;color:#c9f5d2;
+  text-shadow:0 0 10px rgba(126,211,154,.8);
+}
+.day.done:hover{border-color:#8ff0ad;transform:translateY(-3px)}
+
+.day.missed{
+  background:linear-gradient(155deg,#5e2626,#3f1c1c);
+  border-color:#c96a6a;cursor:pointer;
+}
+.day.missed small{color:#ffd2d2}
+.day.missed strong{color:#ffdada}
+.day.missed:hover{border-color:#f18b8b;transform:translateY(-3px)}
+
+.day.just-marked{animation:litGlow 1.15s ease-out forwards}
+.day.just-marked::before{
+  content:"";position:absolute;inset:0;border-radius:16px;pointer-events:none;
+  box-shadow:0 0 0 0 rgba(230,198,132,.95),0 0 0 0 rgba(126,211,154,.6);
+  animation:ringPulse 1.05s ease-out forwards;
+}
+@keyframes litGlow{
+  0%{transform:scale(1.1);box-shadow:0 0 0 2px rgba(230,198,132,.7),0 0 30px rgba(230,198,132,.6)}
+  55%{transform:scale(1.03)}
+  100%{transform:scale(1)}
+}
+@keyframes ringPulse{
+  0%{box-shadow:0 0 0 0 rgba(230,198,132,.95),0 0 0 0 rgba(126,211,154,.6)}
+  100%{box-shadow:0 0 0 14px rgba(230,198,132,0),0 0 28px 6px rgba(126,211,154,.4)}
+}
+
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:16px;color:var(--muted);font-size:12px}
+.key{display:inline-flex;align-items:center;gap:7px}
+.swatch{width:13px;height:13px;border-radius:4px;background:#203329;border:1px solid #385440}
+.swatch.green{background:#2b7a4b;border-color:#65c987}
+.swatch.red{background:#5e2626;border-color:#c96a6a}
+
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:17px}
+.btn{
+  border:0;border-radius:13px;padding:12px 18px;
+  background:linear-gradient(160deg,#8ee0a6,#4aa86c);
+  color:#0d1f15;font-weight:800;letter-spacing:.01em;
+  box-shadow:0 4px 0 #2c7a49, 0 12px 24px rgba(46,128,80,.28);
+  transition:transform .12s, box-shadow .12s, filter .12s;
+}
+.btn:hover{filter:brightness(1.05)}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #2c7a49, 0 6px 14px rgba(46,128,80,.2)}
+.btn.secondary{
+  background:linear-gradient(160deg,#243a2c,#1b2c22);
+  color:var(--text);border:1px solid var(--line);
+  box-shadow:0 4px 0 rgba(0,0,0,.3);
+}
+.btn.secondary:active{box-shadow:0 2px 0 rgba(0,0,0,.3)}
+.btn:disabled{opacity:.55;cursor:not-allowed;filter:none}
+.btn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+
+.settings{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.field label{display:block;color:var(--muted);font-size:12px;margin-bottom:7px;letter-spacing:.02em}
+.field input{
+  width:100%;padding:12px;border:1px solid var(--line);
+  border-radius:12px;background:#0d1a13;color:var(--text);
+  outline:none;transition:border-color .15s, box-shadow .15s;
+  font-size:16px; /* предотвращает автозум на iOS */
+}
+.field input:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(126,211,154,.15)}
+
+.backup{margin-top:22px;padding-top:20px;border-top:1px solid var(--line)}
+.backup h3{margin:0 0 6px;font-size:17px}
+.backup .hint{margin-top:6px}
+
+.breath-box{
+  margin-top:16px;
+  background:linear-gradient(135deg,#1d3a2b,#142619);
+  border:1px solid #42604a;border-radius:20px;padding:22px;text-align:center;
+  box-shadow:0 18px 40px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.04);
+}
+.breath-box h3{margin:6px 0 8px;font-size:19px}
+.breath-box .hint{max-width:520px;margin:10px auto 0}
+.breath-circle{
+  width:148px;height:148px;margin:20px auto;border-radius:50%;
+  display:grid;place-items:center;
+  background:radial-gradient(circle at 35% 30%,#a6e8bd,#2e8050 62%,#1b3926 100%);
+  box-shadow:0 0 0 12px rgba(126,211,154,.12), 0 0 40px rgba(126,211,154,.35), inset 0 0 28px rgba(255,255,255,.16);
+  transition:transform 1s cubic-bezier(.4,0,.4,1);will-change:transform;
+}
+.breath-circle.inhale{transform:scale(1.14)}
+.breath-circle.exhale{transform:scale(.86)}
+.breath-circle strong{font-size:18px;color:#0d2417;font-weight:900;letter-spacing:.02em}
+.timer{font-size:32px;font-weight:900;color:var(--gold);letter-spacing:1px;margin:4px 0 6px}
+
+.support{
+  margin-top:16px;
+  background:linear-gradient(135deg,#223a2d,#16271d);
+  border:1px solid #42604a;border-radius:20px;padding:22px;
+}
+.support h3{margin:6px 0 8px}
+.support p{color:#c2d0c1;line-height:1.6;margin:8px 0}
+
+.hint{color:var(--muted);font-size:12px;line-height:1.55;margin:12px 0 0}
+.footer{
+  text-align:center;color:#7e9184;font-size:11px;line-height:1.65;
+  margin:28px auto 0;max-width:760px;
+}
+
+.toast{
+  position:fixed;bottom:calc(18px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);
+  background:#e8f2e3;color:#17251b;padding:12px 18px;border-radius:12px;
+  font-weight:700;display:none;box-shadow:0 8px 30px rgba(0,0,0,.45);z-index:30;
+  max-width:calc(100% - 32px);text-align:center;
+}
+
+.quote-modal{
+  position:fixed;inset:0;z-index:40;display:grid;place-items:center;
+  padding:calc(20px + env(safe-area-inset-top,0px)) 20px calc(20px + env(safe-area-inset-bottom,0px));
+  background:rgba(5,12,8,.66);
+  -webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);
+  opacity:0;visibility:hidden;
+  transition:opacity .28s ease, visibility .28s ease;
+}
+.quote-modal.show{opacity:1;visibility:visible}
+.quote-card{
+  position:relative;width:min(440px,100%);
+  background:radial-gradient(circle at 50% 0%, #1f3a2b 0%, #17291f 55%, #12211a 100%);
+  border:1px solid #42604a;border-radius:26px;
+  padding:28px 26px 24px;text-align:center;
+  box-shadow:0 30px 70px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.08);
+  transform:translateY(20px) scale(.94);
+  transition:transform .42s cubic-bezier(.2,.9,.3,1.25);
+}
+.quote-modal.show .quote-card{transform:translateY(0) scale(1)}
+.quote-badge{
+  display:inline-block;margin-bottom:14px;padding:6px 14px;border-radius:999px;
+  background:rgba(230,198,132,.12);border:1px solid rgba(230,198,132,.35);
+  color:var(--gold);font-size:11px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;
+}
+.quote-mark{
+  font-family:Georgia,"Iowan Old Style",serif;
+  font-size:64px;line-height:.6;color:rgba(126,211,154,.45);margin:6px 0 10px;
+}
+.quote-text{
+  font-family:Georgia,"Iowan Old Style",Palatino,serif;
+  font-size:clamp(19px,4.6vw,23px);line-height:1.42;
+  color:#eaf6ec;margin:0 0 20px;letter-spacing:.01em;
+}
+.quote-card .btn{width:100%}
+.quote-spark{
+  position:absolute;top:14px;right:18px;font-size:20px;
+  animation:spark 2s ease-in-out infinite;opacity:.85;
+}
+@keyframes spark{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.15) rotate(8deg)}}
+
+@media(max-width:620px){
+  .wrap{
+    padding:
+      calc(14px + env(safe-area-inset-top,0px))
+      calc(11px + env(safe-area-inset-right,0px))
+      calc(40px + env(safe-area-inset-bottom,0px))
+      calc(11px + env(safe-area-inset-left,0px));
+  }
+  .stats{gap:7px}
+  .stat{padding:13px 10px}
+  .stat span{font-size:10px}
+  .calendar{grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+  .day{min-height:68px;border-radius:13px}
+  .day strong{font-size:18px}
+  .settings{grid-template-columns:1fr}
+  .section-head{align-items:start;flex-direction:column}
+  .tag{font-size:9px}
+}
+@media (prefers-reduced-motion: reduce){
+  .day,.day.just-marked,.day.just-marked::before,.quote-spark,.progress span{animation:none!important;transition-duration:.01s!important}
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header>
+  <div class="brand">
+    <div class="logo">🌿</div>
+    <div>БРОСЬ ЗА 30
+      <div style="font-size:10px;color:var(--muted);letter-spacing:2px;margin-top:3px">ТВОЙ ПУТЬ БЕЗ СИГАРЕТ</div>
+    </div>
+  </div>
+  <div class="tag">ЛИЧНЫЙ ТРЕКЕР</div>
+</header>
+
+<!-- предупреждение о хранилище -->
+<div class="storage-warn" id="storageWarn" hidden>
+  <div style="flex:1;min-width:200px">
+    <b>⚠️ Прогресс может не сохраняться</b>
+    <p>Похоже, браузер не разрешает сохранять данные. Это часто бывает на iPhone, когда HTML-файл открыт через быстрый просмотр. Отметьте дни, затем нажмите «Сохранить прогресс», чтобы вручную перенести отметки.</p>
+  </div>
+  <div class="actions" style="margin:0">
+    <button class="btn secondary" id="warnExportBtn" type="button">Сохранить прогресс</button>
+    <button class="btn secondary" id="warnImportBtn" type="button">Загрузить</button>
+  </div>
+</div>
+
+<section class="hero">
+  <div class="eyebrow">ТВОЙ ПУТЬ · 30 ДНЕЙ</div>
+  <h1>Каждая отметка —<br><span>твоя победа.</span></h1>
+  <p>Отметь день одним нажатием. Каждую ячейку можно отметить только один раз — отменить отметку нельзя. В ответ ты получишь короткую цитату, которая принадлежит именно этому дню. Пропущенные дни между отметками подсветятся красным.</p>
+</section>
+
+<section class="stats">
+  <div class="stat"><b id="marked">0 / 30</b><span>дней отмечено</span></div>
+  <div class="stat"><b id="percent">0%</b><span>прогресс программы</span></div>
+  <div class="stat"><b id="saved">0 ₽</b><span>примерно сэкономлено*</span></div>
+</section>
+
+<div class="section-head">
+  <div>
+    <h2>Календарь 30 дней</h2>
+    <p>Нажми на день один раз, чтобы отметить его зелёным. Повторно изменить отметку нельзя — но можно ещё раз прочитать цитату этого дня.</p>
+  </div>
+</div>
+
+<section class="panel">
+  <div class="progress"><span id="bar"></span></div>
+  <div class="progress-caption">
+    <span id="progressText">Отмечено 0 из 30 дней</span>
+    <span id="leftText">Осталось 30</span>
+  </div>
+  <div class="calendar" id="calendar"></div>
+  <div class="legend">
+    <span class="key"><i class="swatch green"></i> Отмечен</span>
+    <span class="key"><i class="swatch"></i> Ещё впереди</span>
+    <span class="key"><i class="swatch red"></i> Пропуск</span>
+  </div>
+  <p class="hint">Отмечай день, когда прошёл его без сигарет. Пропущенная отметка станет красной, когда ты отметишь более поздний день. Если случился срыв, не ругай себя — продолжай путь со следующего дня.</p>
+</section>
+
+<div class="section-head">
+  <div>
+    <h2>Настройки расчёта</h2>
+    <p>Укажи привычные расходы — трекер посчитает примерную экономию.</p>
+  </div>
+</div>
+
+<section class="panel">
+  <div class="settings">
+    <div class="field"><label for="cigs">Сигарет в день</label><input id="cigs" type="number" min="0" max="100" value="10" inputmode="numeric" pattern="[0-9]*"></div>
+    <div class="field"><label for="price">Цена пачки, ₽</label><input id="price" type="number" min="0" value="200" inputmode="numeric" pattern="[0-9]*"></div>
+    <div class="field"><label for="count">Сигарет в пачке</label><input id="count" type="number" min="1" value="20" inputmode="numeric" pattern="[0-9]*"></div>
+  </div>
+  <div class="actions">
+    <button class="btn" id="saveSettings" type="button">Сохранить настройки</button>
+  </div>
+  <p class="hint">Расчёт приблизительный и учитывает только отмеченные дни.</p>
+
+  <div class="backup">
+    <h3>Резервная копия</h3>
+    <p class="hint">Если вы открыли страницу локально на iPhone, прогресс может не сохраняться между сессиями. Скопируйте его здесь — и вставьте на другом устройстве или после перезагрузки.</p>
+    <div class="actions">
+      <button class="btn secondary" id="exportBtn" type="button">Сохранить прогресс</button>
+      <button class="btn secondary" id="importBtn" type="button">Загрузить прогресс</button>
+    </div>
+    <p class="hint" id="storageStatus">Проверяем хранилище…</p>
+  </div>
+</section>
+
+<section class="breath-box">
+  <div class="eyebrow">КОГДА ХОЧЕТСЯ ЗАКУРИТЬ</div>
+  <h3>Дыхательная тренировка · 2 минуты</h3>
+  <p class="hint">Спокойно вдохни на 4 счёта и мягко выдохни на 6. Не задерживай дыхание и не старайся дышать глубже, чем комфортно.</p>
+  <div class="breath-circle" id="breathCircle"><strong id="breathLabel">Готов?</strong></div>
+  <div class="timer" id="breathTimer">02:00</div>
+  <div class="actions" style="justify-content:center">
+    <button class="btn" id="breathStart" type="button">Начать тренировку</button>
+    <button class="btn secondary" id="breathStop" type="button">Остановить</button>
+  </div>
+  <p class="hint">Если закружилась голова или стало некомфортно, остановись и вернись к обычному дыханию.</p>
+</section>
+
+<section class="support">
+  <div class="eyebrow">НЕБОЛЬШОЙ ЧЕЛЛЕНДЖ</div>
+  <h3>Есть пропущенные дни?</h3>
+  <p id="missedInfo">Пока пропусков нет.</p>
+  <p>Если тебе комфортно и нет ограничений по здоровью, можешь сделать 5 приседаний как символический челлендж. Это не наказание и не обязательное условие прогресса.</p>
+  <button class="btn secondary" id="squatBtn" type="button">Я сделал 5 приседаний</button>
+</section>
+
+<div class="footer">БРОСЬ ЗА 30 · Инструмент самонаблюдения и поддержки, не медицинская услуга. Не гарантирует отказ от курения. Данные сохраняются локально в этом браузере и не синхронизируются между устройствами.<br>*Экономия — приблизительная оценка по введённым данным.</div>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<div class="quote-modal" id="quoteModal" aria-hidden="true">
+  <div class="quote-card" role="dialog" aria-modal="true" aria-labelledby="quoteDay">
+    <span class="quote-spark" aria-hidden="true">✨</span>
+    <div class="quote-badge" id="quoteDay">День 1</div>
+    <div class="quote-mark" aria-hidden="true">“</div>
+    <p class="quote-text" id="quoteText"></p>
+    <button class="btn" id="quoteClose" type="button">Продолжить</button>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ============================================================
+   ЦИТАТЫ
+   ============================================================ */
+const QUOTES = [
+  "Сегодня ты выбрал(а) себя. Это уже победа.",
+  "Один день без сигареты — это день, прожитый свободно.",
+  "Тяга приходит волной и уходит. Ты сильнее волны.",
+  "Ты не теряешь сигареты — ты возвращаешь дыхание.",
+  "Каждый шаг делает путь короче, чем кажется.",
+  "Твоё тело уже благодарит тебя. Просто пока не слышно.",
+  "Свобода — это не сила воли, а новая привычка.",
+  "Сегодня ты выбрал(а) жизнь, а не дым.",
+  "Маленькая победа сегодня — большая перемена завтра.",
+  "Ты можешь. Ты уже начал(а).",
+  "Дыши глубже. Воздух теперь твой.",
+  "Срыв — не провал. Провал — это не попробовать снова.",
+  "Каждый день без сигареты делает следующий легче.",
+  "Ты не один(а). Этот путь проходят многие — и доходят.",
+  "Сегодня ты стал(а) чуть свободнее. Заметь это.",
+  "Сигарета не решает проблем. Ты решаешь.",
+  "Твоя сила — в маленьких ежедневных выборах.",
+  "Вдох. Выдох. Ты справляешься.",
+  "Ты уже доказал(а) себе, что можешь. Продолжай.",
+  "Свобода начинается с одной честной отметки.",
+  "Не идеально — просто честно. Этого достаточно.",
+  "Сегодняшний ты сильнее вчерашнего.",
+  "Ты выбираешь себя. Это самое важное.",
+  "Каждый день — новая возможность быть собой.",
+  "Тяга слабее, чем ты думаешь. Ты справишься.",
+  "Ты не бросаешь сигареты. Ты выбираешь жизнь.",
+  "Ещё один день свободы. Ещё один шаг.",
+  "Ты — автор своей истории. Напиши её без дыма.",
+  "Почти месяц. Ты изменился(ась). Это заметно.",
+  "30 дней позади. Ты доказал(а), что сможешь."
+];
+function quoteForDay(n){
+  const i = ((n - 1) % QUOTES.length + QUOTES.length) % QUOTES.length;
+  return QUOTES[i];
+}
+
+/* ============================================================
+   ХРАНИЛИЩЕ — три уровня: localStorage → IndexedDB → память
+   ============================================================ */
+const KEY = 'bza30_table_v3';
+const IDB_NAME = 'bza30_db';
+const IDB_STORE = 'kv';
+
+const storage = {
+  ls: false,
+  idb: null,
+  backend: 'memory'  // 'localStorage' | 'indexedDB' | 'memory'
+};
+
+function openIDB(){
+  return new Promise((resolve, reject) => {
+    if(!('indexedDB' in window)) return reject(new Error('no indexedDB'));
+    let req;
+    try { req = indexedDB.open(IDB_NAME, 1); }
+    catch(e){ return reject(e); }
+    req.onupgradeneeded = () => {
+      try{
+        const db = req.result;
+        if(!db.objectStoreNames.contains(IDB_STORE)){
+          db.createObjectStore(IDB_STORE);
+        }
+      }catch(e){}
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error || new Error('idb open failed'));
+    req.onblocked = () => reject(new Error('idb blocked'));
+  });
+}
+function idbGet(db, key){
+  return new Promise((resolve, reject) => {
+    try{
+      const tx = db.transaction(IDB_STORE, 'readonly');
+      const req = tx.objectStore(IDB_STORE).get(key);
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    }catch(e){ reject(e); }
+  });
+}
+function idbSet(db, key, val){
+  return new Promise((resolve, reject) => {
+    try{
+      const tx = db.transaction(IDB_STORE, 'readwrite');
+      const req = tx.objectStore(IDB_STORE).put(val, key);
+      req.onsuccess = () => resolve();
+      req.onerror = () => reject(req.error);
+    }catch(e){ reject(e); }
+  });
+}
+
+let state = {done:[], cigs:10, price:200, count:20};
+
+function normalizeState(raw){
+  if(!raw || typeof raw !== 'object') return null;
+  return {
+    done: Array.isArray(raw.done)
+      ? raw.done.filter(n => Number.isInteger(n) && n >= 1 && n <= 30)
+      : [],
+    cigs: typeof raw.cigs === 'number' ? raw.cigs : 10,
+    price: typeof raw.price === 'number' ? raw.price : 200,
+    count: typeof raw.count === 'number' ? raw.count : 20
+  };
+}
+
+async function initStorage(){
+  // 1) localStorage
+  try{
+    const probe = '__bza_test__';
+    localStorage.setItem(probe, '1');
+    localStorage.removeItem(probe);
+    storage.ls = true;
+    storage.backend = 'localStorage';
+  }catch(e){ storage.ls = false; }
+
+  // 2) IndexedDB (параллельно/после)
+  try{
+    storage.idb = await openIDB();
+    if(!storage.ls) storage.backend = 'indexedDB';
+  }catch(e){ storage.idb = null; }
+
+  // 3) загрузка сохранённого
+  let raw = null;
+  if(storage.ls){
+    try{ raw = localStorage.getItem(KEY); }catch(e){}
+  }
+  if(!raw && storage.idb){
+    try{ raw = await idbGet(storage.idb, KEY); }catch(e){}
+  }
+  if(raw){
+    try{
+      const parsed = normalizeState(JSON.parse(raw));
+      if(parsed) state = parsed;
+    }catch(e){}
+  }
+
+  // 4) статус в интерфейсе
+  updateStorageStatus();
+}
+
+function persist(){
+  const raw = JSON.stringify(state);
+  if(storage.ls){
+    try{ localStorage.setItem(KEY, raw); }catch(e){ storage.ls = false; }
+  }
+  if(storage.idb){
+    idbSet(storage.idb, KEY, raw).catch(() => {});
+  }
+  render();
+}
+
+/* ============================================================
+   УТИЛИТЫ
+   ============================================================ */
+const $ = id => document.getElementById(id);
+let justMarkedDay = null;
+
+function cleanDone(){
+  state.done = [...new Set(state.done)]
+    .filter(n => Number.isInteger(n) && n >= 1 && n <= 30)
+    .sort((a,b) => a - b);
+}
+
+let toastTimer;
+function notify(s){
+  const t = $('toast');
+  t.textContent = s;
+  t.style.display = 'block';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2400);
+}
+
+/* ============================================================
+   МОДАЛКА ЦИТАТЫ
+   ============================================================ */
+let quoteTimer = null;
+function openQuote(day){
+  $('quoteDay').textContent = 'День ' + day + ' · отмечен';
+  $('quoteText').textContent = quoteForDay(day);
+  const modal = $('quoteModal');
+  modal.classList.add('show');
+  modal.setAttribute('aria-hidden', 'false');
+  document.body.style.overflow = 'hidden';
+  clearTimeout(quoteTimer);
+  quoteTimer = setTimeout(closeQuote, 7000);
+}
+function closeQuote(){
+  const modal = $('quoteModal');
+  modal.classList.remove('show');
+  modal.setAttribute('aria-hidden', 'true');
+  document.body.style.overflow = '';
+  clearTimeout(quoteTimer);
+}
+
+/* ============================================================
+   ОТМЕТКА ДНЯ
+   ============================================================ */
+function markDay(n){
+  if(state.done.includes(n)){
+    openQuote(n);
+    return;
+  }
+  state.done.push(n);
+  cleanDone();
+  justMarkedDay = n;
+  persist();
+  openQuote(n);
+}
+
+/* ============================================================
+   РЕНДЕР
+   ============================================================ */
+function render(){
+  cleanDone();
+
+  const total = state.done.length;
+  const pct = Math.round(total / 30 * 100);
+  const daily = (Number(state.price) || 0) / Math.max(1, Number(state.count) || 20) * (Number(state.cigs) || 0);
+  const last = total ? Math.max(...state.done) : 0;
+  const missed = Array.from({length: last}, (_, i) => i + 1).filter(n => !state.done.includes(n));
+
+  $('marked').textContent = total + ' / 30';
+  $('percent').textContent = pct + '%';
+  $('saved').textContent = Math.round(daily * total).toLocaleString('ru-RU') + ' ₽';
+  $('bar').style.width = pct + '%';
+  $('progressText').textContent = 'Отмечено ' + total + ' из 30 дней';
+  $('leftText').textContent = 'Осталось ' + (30 - total);
+
+  const cal = $('calendar');
+  cal.innerHTML = '';
+
+  for(let n = 1; n <= 30; n++){
+    const done = state.done.includes(n);
+    const miss = !done && n < last;
+
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'day' + (done ? ' done' : miss ? ' missed' : '');
+    b.dataset.day = String(n);
+    b.setAttribute('aria-label',
+      'День ' + n + ', ' +
+      (done ? 'отмечен — нажми, чтобы прочитать цитату' :
+       miss ? 'пропуск — нажми, чтобы отметить' :
+       'ещё впереди — нажми, чтобы отметить'));
+    b.setAttribute('aria-pressed', done ? 'true' : 'false');
+
+    const strong = document.createElement('strong');
+    strong.textContent = String(n);
+    const small = document.createElement('small');
+    small.textContent = done ? 'Отмечен' : miss ? 'Пропуск' : 'Нажми';
+
+    b.appendChild(strong);
+    b.appendChild(small);
+    cal.appendChild(b);
+
+    if(justMarkedDay === n){
+      const ref = b;
+      ref.classList.add('just-marked');
+      setTimeout(() => ref.classList.remove('just-marked'), 1250);
+      justMarkedDay = null;
+    }
+  }
+
+  $('cigs').value = state.cigs;
+  $('price').value = state.price;
+  $('count').value = state.count;
+  $('missedInfo').textContent = missed.length
+    ? 'Красным отмечено пропусков: ' + missed.length + '. Небольшой челлендж — 5 приседаний по желанию.'
+    : 'Пока пропусков нет.';
+}
+
+/* ============================================================
+   СТАТУС ХРАНИЛИЩА / ПРЕДУПРЕЖДЕНИЕ
+   ============================================================ */
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+              (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isStandalone = window.matchMedia('(display-mode: standalone)').matches ||
+                     window.navigator.standalone === true;
+const isLocalFile = location.protocol === 'file:';
+
+function updateStorageStatus(){
+  const status = $('storageStatus');
+  const warn = $('storageWarn');
+  if(!status) return;
+
+  if(storage.backend === 'localStorage'){
+    status.textContent = '✓ Прогресс сохраняется автоматически в этом браузере.';
+    warn.hidden = true;
+  } else if(storage.backend === 'indexedDB'){
+    status.textContent = '✓ Прогресс сохраняется в резервном хранилище (IndexedDB).';
+    warn.hidden = true;
+  } else {
+    status.textContent = '⚠ Хранилище недоступно: прогресс сохраняется только в этой сессии. Используйте кнопки «Сохранить/Загрузить прогресс».';
+    warn.hidden = false;
+  }
+
+  if(isIOS && isLocalFile && storage.backend !== 'memory'){
+    status.textContent += ' Совет для iPhone: откройте страницу по https-ссылке или добавьте её на экран «Домой» через Safari → Поделиться → На экран «Домой».';
+  }
+}
+
+/* ============================================================
+   ЭКСПОРТ / ИМПОРТ ПРОГРЕССА
+   ============================================================ */
+async function exportProgress(){
+  const data = JSON.stringify(state);
+  // 1) нативный share (iPhone — откроет «Поделиться»)
+  if(navigator.share){
+    try{
+      await navigator.share({title:'Мой прогресс БРОСЬ ЗА 30', text:data});
+      notify('Прогресс отправлен');
+      return;
+    }catch(e){
+      if(e && e.name === 'AbortError') return; // пользователь отменил
+    }
+  }
+  // 2) clipboard
+  try{
+    await navigator.clipboard.writeText(data);
+    notify('Прогресс скопирован в буфер');
+    return;
+  }catch(e){}
+  // 3) prompt — последний вариант
+  window.prompt('Скопируй этот текст прогресса:', data);
+}
+
+async function importProgress(){
+  let raw = null;
+  // 1) clipboard
+  try{
+    if(navigator.clipboard && navigator.clipboard.readText){
+      raw = await navigator.clipboard.readText();
+    }
+  }catch(e){}
+  // 2) prompt — если не получилось
+  if(!raw){
+    raw = window.prompt('Вставь текст прогресса (JSON):');
+  }
+  if(!raw) return;
+  try{
+    const parsed = normalizeState(JSON.parse(raw.trim()));
+    if(!parsed){
+      notify('Не удалось разобрать данные');
+      return;
+    }
+    state = parsed;
+    persist();
+    notify('Прогресс загружен ✓');
+  }catch(e){
+    notify('Не удалось разобрать данные');
+  }
+}
+
+/* ============================================================
+   ДЫХАНИЕ
+   ============================================================ */
+let breathInterval = null;
+let remaining = 120;
+let phaseElapsed = 0;
+
+function showBreath(){
+  const inhale = phaseElapsed < 4;
+  $('breathLabel').textContent = inhale ? 'Вдох' : 'Выдох';
+  $('breathCircle').className = 'breath-circle ' + (inhale ? 'inhale' : 'exhale');
+  $('breathTimer').textContent =
+    String(Math.floor(remaining / 60)).padStart(2, '0') + ':' +
+    String(remaining % 60).padStart(2, '0');
+}
+
+function stopBreath(done){
+  if(breathInterval){ clearInterval(breathInterval); breathInterval = null; }
+  $('breathCircle').className = 'breath-circle';
+  $('breathLabel').textContent = done ? 'Готово!' : 'Готов?';
+  $('breathStart').disabled = false;
+  if(done) notify('Тренировка завершена. Отличная пауза 🌿');
+}
+
+/* ============================================================
+   СОБЫТИЯ
+   ============================================================ */
+function bindEvents(){
+  $('calendar').addEventListener('click', e => {
+    const b = e.target.closest('[data-day]');
+    if(!b) return;
+    markDay(Number(b.dataset.day));
+  });
+
+  $('saveSettings').addEventListener('click', () => {
+    state.cigs = Math.max(0, Number($('cigs').value) || 0);
+    state.price = Math.max(0, Number($('price').value) || 0);
+    state.count = Math.max(1, Number($('count').value) || 20);
+    persist();
+    notify('Настройки сохранены');
+  });
+
+  $('squatBtn').addEventListener('click', () => {
+    notify('Отлично! Главное — бережно относиться к себе 💚');
+  });
+
+  $('quoteClose').addEventListener('click', closeQuote);
+  $('quoteModal').addEventListener('click', e => { if(e.target === $('quoteModal')) closeQuote(); });
+  document.addEventListener('keydown', e => {
+    if(e.key === 'Escape' && $('quoteModal').classList.contains('show')) closeQuote();
+  });
+
+  $('exportBtn').addEventListener('click', exportProgress);
+  $('importBtn').addEventListener('click', importProgress);
+  $('warnExportBtn').addEventListener('click', exportProgress);
+  $('warnImportBtn').addEventListener('click', importProgress);
+
+  $('breathStart').addEventListener('click', () => {
+    if(breathInterval) return;
+    remaining = 120;
+    phaseElapsed = 0;
+    $('breathStart').disabled = true;
+    showBreath();
+    breathInterval = setInterval(() => {
+      remaining--;
+      phaseElapsed = (phaseElapsed + 1) % 10;
+      if(remaining <= 0){
+        stopBreath(true);
+        $('breathTimer').textContent = '00:00';
+        return;
+      }
+      showBreath();
+    }, 1000);
+  });
+
+  $('breathStop').addEventListener('click', () => {
+    stopBreath(false);
+    remaining = 120;
+    $('breathTimer').textContent = '02:00';
+  });
+
+  // пересчитываем статус хранилища при возврате на вкладку (полезно для iOS)
+  document.addEventListener('visibilitychange', () => {
+    if(!document.hidden) updateStorageStatus();
+  });
+}
+
+/* ============================================================
+   СТАРТ
+   ============================================================ */
+(async function init(){
+  await initStorage();
+  bindEvents();
+  render();
+})();
+
+})();
+</script>
+</body>
+</html>
